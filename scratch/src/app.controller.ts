@@ -2,8 +2,13 @@ import { Controller, Get } from "@nestjs/common";
 
 @Controller()
 export class AppController {
-  @Get()
-  getRootRoute() {
+  @Get("/hello")
+  hi() {
     return "hi there!";
+  }
+
+  @Get("/bye")
+  bye() {
+    return "bye!";
   }
 }
