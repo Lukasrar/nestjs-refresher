@@ -34,6 +34,8 @@ export class UsersService {
   }
 
   findOne(id: string) {
+    if (!id) return null;
+
     const users = this.repo.findOne({ where: { id: parseInt(id) } });
     return users;
   }
