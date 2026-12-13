@@ -8,6 +8,8 @@ import {
   Post,
   Query,
   Session,
+  UseGuards,
+  UseInterceptors,
 } from '@nestjs/common';
 import { CreateUserDto } from './dtos/create-user.dto.js';
 import { UsersService } from './users.service.js';
@@ -15,9 +17,14 @@ import { UpdateUserDto } from './dtos/update-user.dto.js';
 import { Serialize } from '../interceptors/serialize.interceptor.js';
 import { UserDto } from './dtos/user.dto.js';
 import { AuthService } from '../auth.service.js';
+import { CurrentUser } from './decoretors/current-user.decorator.js';
+import { CurrentUserInterceptor } from '../interceptors/user.interceptor.js';
+import { User } from './user.entity.js';
+import { AuthGuard } from '../guards/auth.guard.js';
 
 @Controller('auth')
 @Serialize(UserDto)
+@UseInterceptors(CurrentUserInterceptor)
 export class UsersController {
   constructor(
     private usersService: UsersService,
@@ -38,9 +45,10 @@ export class UsersController {
     return user;
   }
 
+  @UseGuards(AuthGuard)
   @Get('/whoami')
-  whoAmI(@Session() session: any) {
-    return this.usersService.findOne(session.userId);
+  whoAmI(@CurrentUser() user: User) {
+    return user;
   }
 
   @Post('/signout')
